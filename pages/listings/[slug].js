@@ -195,6 +195,14 @@ export default function ListingPage({ listing }) {
 
             <h1>{content.title}</h1>
 
+            <div className="mobileGallery">
+              <ListingPhotoGallery
+                photos={listing.photos}
+                title={content.title}
+                isSpanish={isSpanish}
+              />
+            </div>
+
             <p className="subtitle">{content.subtitle}</p>
 
             <div className="priceRow">
@@ -237,10 +245,13 @@ export default function ListingPage({ listing }) {
             </div>
           </div>
 
-          <ListingPhotoGallery
-            photos={listing.photos}
-            title={content.title}
-          />
+          <div className="desktopGallery">
+            <ListingPhotoGallery
+              photos={listing.photos}
+              title={content.title}
+              isSpanish={isSpanish}
+            />
+          </div>
         </header>
 
         {/* OPTIONAL SEO INTRO */}
@@ -536,6 +547,24 @@ export default function ListingPage({ listing }) {
             gap: 22px;
 
             margin-top: 10px;
+          }
+
+          .mobileGallery {
+            display: none;
+          }
+
+          .desktopGallery {
+            display: contents;
+          }
+
+          @media (max-width: 768px) {
+            .mobileGallery {
+              display: block;
+            }
+
+            .desktopGallery {
+              display: none;
+            }
           }
 
           .badge {
