@@ -4,6 +4,7 @@ const agents = [
 ];
 
 export default function AgentContacts({ listing, isSpanish = false, compact = false }) {
+  const buyer = listing.representation === "buyer";
   const subject = `${isSpanish ? 'Consulta sobre' : 'Inquiry about'} ${listing.title}`;
   const message = isSpanish
     ? `Hola, me interesa ${listing.title} en ${listing.addressOrArea}. ¿Me puedes compartir más información y disponibilidad?`
@@ -13,7 +14,7 @@ export default function AgentContacts({ listing, isSpanish = false, compact = fa
       {agents.map((agent) => (
         <div className="agentCard" key={agent.email}>
           <div className="agentName">{agent.name}</div>
-          <div className="agentRole">{isSpanish ? (agent.role === "listing" ? "Agente titular de la ficha MLS" : "Coagente de la ficha MLS") : (agent.role === "listing" ? "MLS Listing Agent" : "MLS Co-Listing Agent")}</div>
+          <div className="agentRole">{buyer ? (isSpanish ? "Representante del comprador" : "Buyer’s Representative") : isSpanish ? (agent.role === "listing" ? "Agente titular de la ficha MLS" : "Coagente de la ficha MLS") : (agent.role === "listing" ? "MLS Listing Agent" : "MLS Co-Listing Agent")}</div>
           <div className="brokerage">Ron Morgan Properties</div>
           <div className="agentActions">
             <a href={`https://wa.me/${agent.whatsapp}?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer">WhatsApp</a>

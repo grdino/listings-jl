@@ -107,9 +107,10 @@ export default function ListingPage({ listing }) {
 
   const canonicalUrl = `https://listings.joselo.net/listings/${listing.slug}`;
   const sold = listing.status === "sold";
-  const agentContext = sold ? "Listing agents at time of sale" : "MLS listing agents";
+  const buyer = listing.representation === "buyer";
+  const agentContext = buyer ? "Buyer representatives" : sold ? "Listing agents at time of sale" : "MLS listing agents";
   const seoTitle = `${listing.title} | ${sold ? "Sold" : "For Sale"} | Gerry Ray & Joselo Cortes`;
-  const seoDescription = `${listing.title} (${listing.status === "sold" ? "sold" : "active"}), MLS #${listing.mlsNumber}. ${agentContext}: Gerry Ray (listing agent) and Joselo Cortes (co-listing agent), Ron Morgan Properties. ${listing.seoDescription || listing.subtitle}`;
+  const seoDescription = `${listing.title} (${listing.status === "sold" ? "sold" : "active"}), MLS #${listing.mlsNumber}. ${agentContext}: ${buyer ? "Gerry Ray and Joselo Cortes" : "Gerry Ray (listing agent) and Joselo Cortes (co-listing agent)"}, Ron Morgan Properties. ${listing.seoDescription || listing.subtitle}`;
   const propertySchema = {
     "@context": "https://schema.org", "@type": "RealEstateListing",
     name: `${listing.title} — ${sold ? "Sold" : "For Sale"}`,
@@ -120,8 +121,8 @@ export default function ListingPage({ listing }) {
     about: { "@type": "Accommodation", name: listing.title, address: { "@type": "PostalAddress", addressLocality: "Puerto Vallarta", addressRegion: "Jalisco", addressCountry: "MX" } },
     publisher: { "@type": "Organization", name: "Ron Morgan Properties" },
     mentions: [
-      { "@type": "Person", name: "Gerry Ray", jobTitle: sold ? "Listing Agent at Time of Sale" : "MLS Listing Agent", url: "https://gerryray.net" },
-      { "@type": "Person", name: "Joselo Cortes", jobTitle: sold ? "Co-Listing Agent at Time of Sale" : "MLS Co-Listing Agent", url: "https://joselo.net" }
+      { "@type": "Person", name: "Gerry Ray", jobTitle: buyer ? "Buyer Representative" : sold ? "Listing Agent at Time of Sale" : "MLS Listing Agent", url: "https://gerryray.net" },
+      { "@type": "Person", name: "Joselo Cortes", jobTitle: buyer ? "Buyer Representative" : sold ? "Co-Listing Agent at Time of Sale" : "MLS Co-Listing Agent", url: "https://joselo.net" }
     ],
     image: listing.photos?.[0]?.src ? `https://listings.joselo.net${listing.photos[0].src}` : undefined
   };
@@ -211,9 +212,9 @@ export default function ListingPage({ listing }) {
 
             </div>
             <div className="listingAttribution" style={{margin:"12px 0",fontSize:13,color:"#334155",lineHeight:1.6}}>
-              <strong>{sold ? (isSpanish ? "Agentes al momento de la venta" : "Listing Agents at Time of Sale") : (isSpanish ? "Agentes de la ficha MLS" : "MLS Listing Agents")}</strong>
+              <strong>{buyer ? (isSpanish ? "Representantes del comprador" : "Buyer Representatives") : sold ? (isSpanish ? "Agentes al momento de la venta" : "Listing Agents at Time of Sale") : (isSpanish ? "Agentes de la ficha MLS" : "MLS Listing Agents")}</strong>
               <div>MLS #{listing.mlsNumber}{listing.closedDate ? ` · ${isSpanish ? "Cierre" : "Closed"}: ${new Date(`${listing.closedDate}T12:00:00`).toLocaleDateString(isSpanish ? "es-MX" : "en-US", { year: "numeric", month: "long", day: "numeric" })}` : ""}</div>
-              <div>{isSpanish ? "Agente titular" : "Listing Agent"}: Gerry Ray · {isSpanish ? "Coagente" : "Co-Listing Agent"}: Joselo Cortes</div>
+              <div>{buyer ? "Gerry Ray · Joselo Cortes" : <>{isSpanish ? "Agente titular" : "Listing Agent"}: Gerry Ray · {isSpanish ? "Coagente" : "Co-Listing Agent"}: Joselo Cortes</>}</div>
               <div>Ron Morgan Properties</div>
               {sold && <div>{isSpanish ? "Registro histórico de venta; no es una oferta vigente." : "Historical sale record; this is not a current offer for sale."}</div>}
             </div>

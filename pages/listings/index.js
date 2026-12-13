@@ -8,7 +8,7 @@ export default function ListingsIndex() {
   const activeListings = items
     .filter((l) => l.status !== "sold")
     .sort((a, b) => (a.displayOrder ?? 999) - (b.displayOrder ?? 999));
-  const soldListings = items.filter((l) => l.status === "sold");
+  const soldListings = items.filter((l) => l.status === "sold").sort((a, b) => (b.closedDate || "").localeCompare(a.closedDate || ""));
 
   const siteUrl = "https://listings.joselo.net";
   const listSchema = {
@@ -24,7 +24,7 @@ export default function ListingsIndex() {
     <>
     <Head>
       <title>Puerto Vallarta MLS Listings | Gerry Ray & Joselo Cortes</title>
-      <meta name="description" content="Explore active and sold Puerto Vallarta MLS listings represented by Gerry Ray, listing agent, and Joselo Cortes, co-listing agent, of Ron Morgan Properties." />
+      <meta name="description" content="Explore active and sold Puerto Vallarta MLS listings represented by Gerry Ray and Joselo Cortes of Ron Morgan Properties." />
       <link rel="canonical" href={`${siteUrl}/listings`} />
       <meta property="og:title" content="Puerto Vallarta MLS Listings | Gerry Ray & Joselo Cortes" />
       <meta property="og:description" content="Active listings and past sales represented by Gerry Ray and Joselo Cortes of Ron Morgan Properties." />
@@ -35,7 +35,7 @@ export default function ListingsIndex() {
       <header className="header">
         <div className="team">Gerry Ray + Joselo Cortes <span> | Ron Morgan Properties</span></div>
         <h1>Puerto Vallarta Listings</h1>
-        <p>Explore active MLS listings and past sales represented by Gerry Ray (Listing Agent) and Joselo Cortes (Co-Listing Agent) of Ron Morgan Properties.</p>
+        <p>Explore active MLS listings and past sales represented by Gerry Ray and Joselo Cortes of Ron Morgan Properties.</p>
       </header>
 
       <ListingSection title="Active Listings" listings={activeListings} />
@@ -79,6 +79,7 @@ function ListingSection({ title, listings, muted = false }) {
   return (
     <section className="section">
       <h2>{title}</h2>
+      {muted && <SalesSummary listings={listings} />}
 
       <div className="cards">
         {listings.map((listing) => (
@@ -274,5 +275,57 @@ function ListingSection({ title, listings, muted = false }) {
         }
       `}</style>
     </section>
+  );
+}
+
+
+function SalesSummary({ listings }) {
+  const byYear = new Map();
+  for (const listing of listings) {
+    if (listing.status !== "sold") continue;
+    const year = /^(\d{4})-\d{2}-\d{2}$/.exec(listing.closedDate || "")?.[1];
+    const match = /^\$([\d,]+(?:\.\d{1,2})?)\s*USD$/i.exec(listing.priceText || "");
+    if (!year || !match) continue;
+    const amount = Number(match[1].replace(/,/g, ""));
+    if (!Number.isFinite(amount)) continue;
+    const entry = byYear.get(year) || { volume: 0, count: 0 };
+    entry.volume += amount;
+    entry.count += 1;
+    byYear.set(year, entry);
+  }
+  const years = [...byYear.entries()].sort(([a], [b]) => b.localeCompare(a));
+  if (!years.length) return null;
+  const total = years.reduce((sum, [, entry]) => sum + entry.volume, 0);
+  const count = years.reduce((sum, [, entry]) => sum + entry.count, 0);
+  const money = (value) => new Intl.NumberFormat("en-US", {
+    style: "currency", currency: "USD", maximumFractionDigits: 2, minimumFractionDigits: 0
+  }).format(value);
+  return (
+    <div className="salesSummary">
+      <div className="years">
+        {years.map(([year, entry]) => (
+          <div className="year" key={year}>
+            <div className="label">{year} Sales Volume</div>
+            <div className="amount">{money(entry.volume)}</div>
+            <div className="detail">USD · {entry.count} {entry.count === 1 ? "property" : "properties"} sold</div>
+          </div>
+        ))}
+      </div>
+      <div className="total">
+        <div><div className="label">Total Featured Sales</div><div className="totalAmount">{money(total)} USD</div></div>
+        <div className="detail">{count} {count === 1 ? "property" : "properties"}</div>
+      </div>
+      {count < listings.length && <div className="detail">Totals include only sales with a recorded closing date and USD sold price.</div>}
+      <style jsx>{`
+        .salesSummary { border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; margin-bottom: 20px; background: #fff; }
+        .years { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+        .year { border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+        .label { font-size: 14px; font-weight: 650; color: #475569; }
+        .amount { font-size: clamp(23px, 4vw, 30px); font-weight: 800; color: #166534; margin: 4px 0; font-variant-numeric: tabular-nums; }
+        .detail { font-size: 13px; color: #64748b; }
+        .total { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid #e2e8f0; margin-top: 16px; padding-top: 14px; }
+        .totalAmount { font-size: 23px; font-weight: 800; color: #0f172a; font-variant-numeric: tabular-nums; }
+      `}</style>
+    </div>
   );
 }
