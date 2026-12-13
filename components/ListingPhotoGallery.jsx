@@ -100,7 +100,13 @@ export default function ListingPhotoGallery({ photos = [], title = "Property pho
             return (
               <button key={photo.src} className="gallery-thumb" onClick={() => setIndex(photoIndex)}>
                 <img src={photo.src} alt={photo.alt || title} />
-                {isLast && <span className="gallery-overlay">View all {photos.length} photos</span>}
+                {isLast && (
+                  <span className="gallery-overlay">
+                   {isSpanish
+                    ? `Ver las ${photos.length} fotos`
+                    : `View all ${photos.length} photos`}
+                  </span>
+                )}
               </button>
             );
           })}
