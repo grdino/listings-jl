@@ -115,7 +115,7 @@ export default function ListingPage({ listing }) {
     name: `${listing.title} — ${sold ? "Sold" : "For Sale"}`,
     url: canonicalUrl,
     description: seoDescription,
-    identifier: { "@type": "PropertyValue", propertyID: "MLS", value: listing.mlsNumber },
+    identifier: listing.mlsNumber === "TBD" ? undefined : { "@type": "PropertyValue", propertyID: "MLS", value: listing.mlsNumber },
     dateModified: listing.closedDate || undefined,
     about: { "@type": "Accommodation", name: listing.title, address: { "@type": "PostalAddress", addressLocality: "Puerto Vallarta", addressRegion: "Jalisco", addressCountry: "MX" } },
     publisher: { "@type": "Organization", name: "Ron Morgan Properties" },
@@ -233,6 +233,7 @@ export default function ListingPage({ listing }) {
               ))}
             </div>
 
+            {listing.videoUrl && <div style={{ marginTop: 16 }}><a className="comparisonLink" href={listing.videoUrl} target="_blank" rel="noopener noreferrer">{isSpanish ? "Ver video de la propiedad" : "Watch Property Video"} →</a></div>}
             {/* PROPERTY COMPARISON */}
             <div className="listingResearchLinks">
               {listing.comparisonUrl && (
@@ -337,7 +338,7 @@ export default function ListingPage({ listing }) {
         <section className="section">
           <h2>{ui.map}</h2>
 
-          <div className="mapWrap">
+          {listing.googleMapsEmbedUrl && <div className="mapWrap">
             <iframe
               src={listing.googleMapsEmbedUrl}
               width="100%"
@@ -350,7 +351,8 @@ export default function ListingPage({ listing }) {
               referrerPolicy="no-referrer-when-downgrade"
               title={ui.map}
             />
-          </div>
+          </div>}
+          {listing.googleMapsLink && <a className="comparisonLink" href={listing.googleMapsLink} target="_blank" rel="noopener noreferrer">{isSpanish ? "Ver en Google Maps" : "View on Google Maps"}</a>}
         </section>
 
         {/* FOOTER */}
@@ -667,6 +669,8 @@ export default function ListingPage({ listing }) {
             grid-template-columns: repeat(3, 1fr);
 
             gap: 10px;
+
+            margin-top: 20px;
           }
 
           .fact {
