@@ -129,6 +129,7 @@ export default function ListingPage({ listing }) {
     <>
       <Head>
         <title>{seoTitle}</title>
+        <link rel="icon" type="image/png" href="/favicon.png" />
 
         <meta
           name="description"
